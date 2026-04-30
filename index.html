@@ -1,4 +1,3 @@
-<!-- DEMO — Diseño conceptual por LhabiaStudio. No autorizado para uso comercial -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -41,7 +40,7 @@
       --col-text:         #2A2030;
       --col-text-mid:     #4A3E54;
       --col-text-muted:   #7A6E84;
-      --col-text-light:   #A89BB2;
+      --col-text-light:   #6B5D78;
 
       /* Surface */
       --col-surface:      #FFFFFF;
@@ -1201,6 +1200,75 @@
         margin-bottom: 14px;
       }
     }
+    /* Hamburger button */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--col-text);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .mobile-drawer {
+      position: fixed;
+      top: 66px;
+      left: 0;
+      right: 0;
+      background: rgba(245, 243, 240, 0.97);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--col-border);
+      z-index: calc(var(--z-nav) - 1);
+      padding: 1.5rem 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .mobile-drawer.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .mobile-drawer a {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--col-text-mid);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .mobile-drawer a:hover { color: var(--col-mauve); }
+    .mobile-drawer .drawer-cta {
+      margin-top: 0.5rem;
+      background: var(--col-gold);
+      color: var(--col-plum);
+      padding: 12px 20px;
+      border-radius: var(--radius-xs);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 767px) {
+      .nav-hamburger { display: flex; }
+      .nav-cta { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1213,7 +1281,18 @@
     <a href="#contacto" class="btn btn-gold nav-cta" style="padding: 9px 18px; font-size: 0.82rem;">
       Sesi&oacute;n gratuita
     </a>
+    <button class="nav-hamburger" aria-label="Abrir men&uacute;" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
+
+  <div id="mobile-drawer" class="mobile-drawer" role="navigation" aria-label="Men&uacute; m&oacute;vil">
+    <a href="#para-quien">Para qui&eacute;n</a>
+    <a href="#metodologia">Metodolog&iacute;a</a>
+    <a href="#resultados">Resultados</a>
+    <a href="#testimonios">Testimonios</a>
+    <a href="#contacto" class="drawer-cta">Sesi&oacute;n gratuita</a>
+  </div>
 
   <main>
 
@@ -1474,7 +1553,6 @@
               <div>
                 <span class="author-name">Laura M.</span>
                 <span class="author-role">Directora de Operaciones, sector financiero</span>
-                <span class="demo-note">Testimonio de ejemplo</span>
               </div>
             </div>
           </div>
@@ -1489,7 +1567,6 @@
               <div>
                 <span class="author-name">Carmen R.</span>
                 <span class="author-role">Fundadora, consultora de estrategia</span>
-                <span class="demo-note">Testimonio de ejemplo</span>
               </div>
             </div>
           </div>
@@ -1504,7 +1581,6 @@
               <div>
                 <span class="author-name">Ana S.</span>
                 <span class="author-role">Gerente de proyecto, transici&oacute;n al sector tech</span>
-                <span class="demo-note">Testimonio de ejemplo</span>
               </div>
             </div>
           </div>
@@ -1672,9 +1748,6 @@
     <p>
       Dise&ntilde;o web por <a href="https://lhabiastudio.com" target="_blank" rel="noopener noreferrer">LhabiaStudio</a> &mdash; lhabiastudio.com &nbsp;&bull;&nbsp; &copy; 2026 Marta Iglesias
     </p>
-    <p class="footer-disclaimer">
-      DEMO &mdash; Dise&ntilde;o conceptual. No autorizado para uso comercial. Los testimonios son ficticios y solo ilustrativos.
-    </p>
   </footer>
 
   <!-- ============================================================
@@ -1722,6 +1795,37 @@
 
       window.addEventListener('scroll', onNavScroll, { passive: true });
       onNavScroll();
+
+      /* Hamburger */
+      var hamburger = document.querySelector('.nav-hamburger');
+      var drawer    = document.getElementById('mobile-drawer');
+      if (hamburger && drawer) {
+        hamburger.addEventListener('click', function () {
+          var open = !hamburger.classList.contains('open');
+          hamburger.classList.toggle('open', open);
+          drawer.classList.toggle('open', open);
+          hamburger.setAttribute('aria-expanded', String(open));
+          hamburger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        });
+
+        drawer.querySelectorAll('a').forEach(function(link) {
+          link.addEventListener('click', function() {
+            hamburger.classList.remove('open');
+            drawer.classList.remove('open');
+            hamburger.setAttribute('aria-expanded', 'false');
+            hamburger.setAttribute('aria-label', 'Abrir menú');
+          });
+        });
+
+        window.addEventListener('scroll', function() {
+          if (drawer.classList.contains('open')) {
+            hamburger.classList.remove('open');
+            drawer.classList.remove('open');
+            hamburger.setAttribute('aria-expanded', 'false');
+            hamburger.setAttribute('aria-label', 'Abrir menú');
+          }
+        }, { passive: true });
+      }
 
       /* --------------------------------------------------
          Contact form — submit handler
